@@ -6,6 +6,10 @@
         <a class="nav-link {{ request()->routeIs('giangvien.*') ? 'active' : '' }}" href="{{ route('giangvien.index') }}">
             <i class="bi bi-people"></i> Quản lý giảng viên
         </a>
+        <div class="menu-title"><i class="bi bi-diagram-3"></i> Danh mục</div>
+        <a class="nav-link {{ request()->routeIs('bangcap.*') ? 'active' : '' }}" href="{{ route('bangcap.index') }}">
+            <i class="bi bi-mortarboard"></i> Bằng cấp
+        </a>
         <div class="menu-title"><i class="bi bi-gear"></i> Hệ thống</div>
         <a class="nav-link {{ request()->routeIs('about') ? 'active' : '' }}" href="{{ route('about') }}">
             <i class="bi bi-info-circle"></i> Giới thiệu
