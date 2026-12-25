@@ -5,7 +5,9 @@ use App\Http\Requests\UpdateGiangVienRequest;
 use App\Models\BangCap;
 use App\Models\DonVi;
 use App\Models\GiangVien;
+use App\Models\VaiTro;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 class GiangVienController extends Controller
 {
     public function index(Request $request)
@@ -14,8 +16,8 @@ class GiangVienController extends Controller
         $maGv = $request->input('ma_gv');
         $donViId = $request->input('donvi_id');
         $bangCapId = $request->input('bangcap_id');
-                
         $giangViens = GiangVien::with(['donVi.parent', 'bangCap'])
+            ->hienThiCho(auth()->user())
             ->when($tuKhoa, function ($query, $tuKhoa) {
                 $query->where(function ($query) use ($tuKhoa) {
                     $query->where('ho_ten', 'like', '%' . $tuKhoa . '%')
@@ -41,12 +43,14 @@ class GiangVienController extends Controller
     }
     public function create()
     {
+        Gate::authorize('create', GiangVien::class);
         $khoas = DonVi::with('children')->whereNull('parent_id')->get();
         $bangCaps = BangCap::all();
         return view('giangvien.create', compact('khoas', 'bangCaps'));
     }
     public function store(StoreGiangVienRequest $request)
     {
+        Gate::authorize('create', GiangVien::class);
         $data = $request->validated();
         $data['ma_gv'] = GiangVien::taoMaMoi();
         $giangVien = GiangVien::create($data);
@@ -55,24 +59,33 @@ class GiangVienController extends Controller
     }
     public function show(GiangVien $giangvien)
     {
+        Gate::authorize('view', $giangvien);
         $giangVien = $giangvien->load(['donVi.parent', 'bangCap']);
         return view('giangvien.show', compact('giangVien'));
     }
     public function edit(GiangVien $giangvien)
     {
+        Gate::authorize('update', $giangvien);
         $giangVien = $giangvien;
         $khoas = DonVi::with('children')->whereNull('parent_id')->get();
         $bangCaps = BangCap::all();
-        return view('giangvien.edit', compact('giangVien', 'khoas', 'bangCaps'));
+        $vaiTros = VaiTro::where('ma_vai_tro', '!=', 'admin')->get();
+        return view('giangvien.edit', compact('giangVien', 'khoas', 'bangCaps', 'vaiTros'));
     }
     public function update(UpdateGiangVienRequest $request, GiangVien $giangvien)
     {
-        $giangvien->update($request->validated());
+        Gate::authorize('update', $giangvien);
+        $data = $request->validated();
+        $giangvien->update(collect($data)->except('vaitro_id')->all());
+        if ($giangvien->user && $request->filled('vaitro_id')) {
+            $giangvien->user->update(['vaitro_id' => $data['vaitro_id']]);
+        }
         return redirect()->route('giangvien.show', $giangvien)
             ->with('success', 'Cập nhật thông tin giảng viên thành công!');
     }
     public function destroy(GiangVien $giangvien)
     {
+        Gate::authorize('delete', $giangvien);
         if ($giangvien->user()->exists()) {
             return redirect()->route('giangvien.index')
                 ->with('error', 'Không thể xóa giảng viên ' . $giangvien->ho_ten . ' vì đã có tài khoản đăng nhập.');

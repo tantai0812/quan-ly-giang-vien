@@ -16,16 +16,20 @@
             <tr><th>Bằng cấp</th><td>{{ $giangVien->bangCap?->ten_bang_cap ?? 'Chưa cập nhật' }}</td></tr>
             <tr><th>Ngày tạo hồ sơ</th><td>{{ $giangVien->created_at->format('d/m/Y H:i') }}</td></tr>
         </table>
-                <div class="d-flex gap-2 mt-3">
-            <a href="{{ route('giangvien.edit', $giangVien) }}" class="btn btn-outline-dark btn-sm">
-                <i class="bi bi-pencil"></i> Sửa
-            </a>
-            <form action="{{ route('giangvien.destroy', $giangVien) }}" method="POST"
-                  onsubmit="return confirm('Bạn có chắc chắn muốn xóa giảng viên {{ $giangVien->ho_ten }}?');">
-                @csrf
-                @method('DELETE')
-                <button type="submit" class="btn btn-outline-danger btn-sm"><i class="bi bi-trash"></i> Xóa</button>
-            </form>
-        </div>
-    </div>
+                        @can('update', $giangVien)
+            <div class="d-flex gap-2 mt-3">
+                <a href="{{ route('giangvien.edit', $giangVien) }}" class="btn btn-outline-dark btn-sm">
+                    <i class="bi bi-pencil"></i> Sửa
+                </a>
+                @endcan
+                @can('delete', $giangVien)
+                <form action="{{ route('giangvien.destroy', $giangVien) }}" method="POST"
+                      onsubmit="return confirm('Bạn có chắc chắn muốn xóa giảng viên {{ $giangVien->ho_ten }}?');">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="btn btn-outline-danger btn-sm"><i class="bi bi-trash"></i> Xóa</button>
+                </form>
+            </div>
+            @endcan
+        
 @endsection

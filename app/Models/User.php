@@ -38,4 +38,12 @@ class User extends Authenticatable
     {
         return $this->belongsTo(GiangVien::class, 'giangvien_id');
     }
+        public function coVaiTro(string $maVaiTro): bool
+    {
+        return $this->vaiTro->ma_vai_tro === $maVaiTro;
+    }
+    public function laAdmin(): bool
+    {
+        return $this->coVaiTro('admin');
+    }
 }

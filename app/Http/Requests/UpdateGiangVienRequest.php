@@ -31,6 +31,8 @@ class UpdateGiangVienRequest extends FormRequest
             'donvi_id.required' => 'Vui lòng chọn đơn vị.',
             'donvi_id.exists' => 'Đơn vị đã chọn không tồn tại.',
             'bangcap_id.exists' => 'Bằng cấp đã chọn không tồn tại.',
+                        'vaitro_id' => 'nullable|exists:vaitro,id',
+                                    'vaitro_id.exists' => 'Vai trò đã chọn không tồn tại.',
         ];
     }
 }

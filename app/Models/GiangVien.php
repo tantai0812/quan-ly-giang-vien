@@ -1,5 +1,6 @@
 <?php
 namespace App\Models;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -26,5 +27,16 @@ class GiangVien extends Model
         $maLonNhat = static::orderByDesc('ma_gv')->value('ma_gv');
         $soTiepTheo = $maLonNhat ? (int) substr($maLonNhat, 2) + 1 : 1;
         return sprintf('GV%03d', $soTiepTheo);
+    }
+        public function scopeHienThiCho(Builder $query, User $user): void
+    {
+        if ($user->coVaiTro('admin') || $user->coVaiTro('truong_khoa')) {
+            return;
+        }
+        if ($user->coVaiTro('to_truong')) {
+            $query->where('donvi_id', $user->giangVien->donvi_id);
+            return;
+        }
+        $query->where('id', $user->giangvien_id);
     }
 }

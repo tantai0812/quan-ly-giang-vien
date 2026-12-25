@@ -6,8 +6,10 @@
             <h1 class="page-title">Quản lý giảng viên</h1>
             <p class="page-subtitle">Quản lý thông tin giảng viên và nhân viên</p>
         </div>
+        @can('create', App\Models\GiangVien::class)
         <a href="{{ route('giangvien.create') }}" class="btn btn-hactech">
             <i class="bi bi-plus-lg"></i> Thêm giảng viên
+            @endcan
         </a>
     </div>
     <div class="card-box">
@@ -76,12 +78,16 @@
                             <td>{{ $giangVien->bangCap?->ten_bang_cap ?? 'Chưa cập nhật' }}</td>
                             <td class="text-center text-nowrap">
                                 <a href="{{ route('giangvien.show', $giangVien) }}" class="action-icon text-secondary" title="Xem"><i class="bi bi-eye"></i></a>
+                                @can('update', $giangVien)
                                 <a href="{{ route('giangvien.edit', $giangVien) }}" class="action-icon text-dark" title="Sửa"><i class="bi bi-pencil"></i></a>
+                                @endcan
                                 <form action="{{ route('giangvien.destroy', $giangVien) }}" method="POST" class="d-inline"
                                       onsubmit="return confirm('Bạn có chắc chắn muốn xóa giảng viên {{ $giangVien->ho_ten }}?');">
                                     @csrf
                                     @method('DELETE')
+                                    @can('delete', $giangVien)
                                     <button type="submit" class="btn btn-link p-0 action-icon text-danger" title="Xóa"><i class="bi bi-trash"></i></button>
+                                    @endcan
                                 </form>
                             </td>
                         </tr>
